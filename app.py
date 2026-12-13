@@ -249,26 +249,26 @@ else:
         st.write("---")
         tf = st.selectbox("時間足", ["5分足", "15分足", "1時間足", "4時間足"], key=f"na_tf_{fk}")
         
-        def cond_ui(label):
+        def cond_ui(label, default_dir_idx=0):
             st.write(f"**{label}**")
-            ctype = st.selectbox("種類", ["① 価格×価格", "② 価格×SMA", "③ SMA×SMA"], key=f"ctype_{label}_{fk}")
+            ctype = st.radio("種類", ["① 価格×価格", "② 価格×SMA", "③ SMA×SMA"], horizontal=True, key=f"ctype_{label}_{fk}")
             if ctype == "① 価格×価格":
                 price = st.number_input("目標価格", value=0.00000, format="%.5f", key=f"price_{label}_{fk}")
-                dir_ = st.selectbox("条件", ["上回る", "下回る", "交差"], key=f"dir_{label}_{fk}")
+                dir_ = st.radio("条件", ["上回る", "下回る", "交差"], index=default_dir_idx, horizontal=True, key=f"dir_{label}_{fk}")
                 return {"type": ctype, "target_price": price, "direction": dir_}
             elif ctype == "② 価格×SMA":
-                sma = st.selectbox("SMA", ["SMA6", "SMA25", "SMA100"], key=f"sma_{label}_{fk}")
-                dir_ = st.selectbox("条件", ["上回る", "下回る", "交差"], key=f"dir2_{label}_{fk}")
+                sma = st.radio("SMA", ["SMA6", "SMA25", "SMA100"], horizontal=True, key=f"sma_{label}_{fk}")
+                dir_ = st.radio("条件", ["上回る", "下回る", "交差"], index=default_dir_idx, horizontal=True, key=f"dir2_{label}_{fk}")
                 return {"type": ctype, "target_sma": sma, "direction": dir_}
             else:
-                s1 = st.selectbox("SMA(主)", ["SMA6", "SMA25", "SMA100"], key=f"s1_{label}_{fk}")
-                s2 = st.selectbox("SMA(副)", ["SMA6", "SMA25", "SMA100"], index=1, key=f"s2_{label}_{fk}")
-                dir_ = st.selectbox("条件", ["上回る", "下回る", "交差"], key=f"dir3_{label}_{fk}")
+                s1 = st.radio("SMA(主)", ["SMA6", "SMA25", "SMA100"], horizontal=True, key=f"s1_{label}_{fk}")
+                s2 = st.radio("SMA(副)", ["SMA6", "SMA25", "SMA100"], index=1, horizontal=True, key=f"s2_{label}_{fk}")
+                dir_ = st.radio("条件", ["上回る", "下回る", "交差"], index=default_dir_idx, horizontal=True, key=f"dir3_{label}_{fk}")
                 return {"type": ctype, "sma1": s1, "sma2": s2, "direction": dir_}
                 
-        cond_a = cond_ui("条件A")
-        logic = st.selectbox("条件Bの追加", ["条件Aのみ", "AND（条件A かつ 条件B）", "OR（条件A または 条件B）"], key=f"na_logic_{fk}")
-        cond_b = cond_ui("条件B") if logic != "条件Aのみ" else None
+        cond_a = cond_ui("条件A", default_dir_idx=0)
+        logic = st.radio("条件Bの追加", ["条件Aのみ", "AND（条件A かつ 条件B）", "OR（条件A または 条件B）"], index=2, horizontal=True, key=f"na_logic_{fk}")
+        cond_b = cond_ui("条件B", default_dir_idx=1) if logic != "条件Aのみ" else None
         
         st.write("---")
         st.write("**⏱️ 制限設定（通常アラート）**")
@@ -365,7 +365,7 @@ for i, a in enumerate(alerts):
                 st.write(f"**{label}**")
                 ctype_opts = ["① 価格×価格", "② 価格×SMA", "③ SMA×SMA"]
                 default_type = default_cond.get('type', "① 価格×価格") if default_cond else "① 価格×価格"
-                ctype = st.selectbox("種類", ctype_opts, index=ctype_opts.index(default_type) if default_type in ctype_opts else 0, key=f"edit_ctype_{label}_{i}")
+                ctype = st.radio("種類", ctype_opts, index=ctype_opts.index(default_type) if default_type in ctype_opts else 0, horizontal=True, key=f"edit_ctype_{label}_{i}")
                 
                 dir_opts = ["上回る", "下回る", "交差"]
                 default_dir = default_cond.get('direction', "上回る") if default_cond else "上回る"
@@ -374,28 +374,28 @@ for i, a in enumerate(alerts):
                 if ctype == "① 価格×価格":
                     default_price = default_cond.get('target_price', 150.0) if default_cond else 150.0
                     price = st.number_input("目標価格", value=float(default_price), format="%.5f", key=f"edit_price_{label}_{i}")
-                    dir_ = st.selectbox("条件", dir_opts, index=dir_idx, key=f"edit_dir_{label}_{i}")
+                    dir_ = st.radio("条件", dir_opts, index=dir_idx, horizontal=True, key=f"edit_dir_{label}_{i}")
                     return {"type": ctype, "target_price": price, "direction": dir_}
                 elif ctype == "② 価格×SMA":
                     sma_opts = ["SMA6", "SMA25", "SMA100"]
                     default_sma = default_cond.get('target_sma', "SMA6") if default_cond else "SMA6"
-                    sma = st.selectbox("SMA", sma_opts, index=sma_opts.index(default_sma) if default_sma in sma_opts else 0, key=f"edit_sma_{label}_{i}")
-                    dir_ = st.selectbox("条件", dir_opts, index=dir_idx, key=f"edit_dir2_{label}_{i}")
+                    sma = st.radio("SMA", sma_opts, index=sma_opts.index(default_sma) if default_sma in sma_opts else 0, horizontal=True, key=f"edit_sma_{label}_{i}")
+                    dir_ = st.radio("条件", dir_opts, index=dir_idx, horizontal=True, key=f"edit_dir2_{label}_{i}")
                     return {"type": ctype, "target_sma": sma, "direction": dir_}
                 else:
                     sma_opts = ["SMA6", "SMA25", "SMA100"]
                     d_s1 = default_cond.get('sma1', "SMA6") if default_cond else "SMA6"
                     d_s2 = default_cond.get('sma2', "SMA25") if default_cond else "SMA25"
-                    s1 = st.selectbox("SMA(主)", sma_opts, index=sma_opts.index(d_s1) if d_s1 in sma_opts else 0, key=f"edit_s1_{label}_{i}")
-                    s2 = st.selectbox("SMA(副)", sma_opts, index=sma_opts.index(d_s2) if d_s2 in sma_opts else 1, key=f"edit_s2_{label}_{i}")
-                    dir_ = st.selectbox("条件", dir_opts, index=dir_idx, key=f"edit_dir3_{label}_{i}")
+                    s1 = st.radio("SMA(主)", sma_opts, index=sma_opts.index(d_s1) if d_s1 in sma_opts else 0, horizontal=True, key=f"edit_s1_{label}_{i}")
+                    s2 = st.radio("SMA(副)", sma_opts, index=sma_opts.index(d_s2) if d_s2 in sma_opts else 1, horizontal=True, key=f"edit_s2_{label}_{i}")
+                    dir_ = st.radio("条件", dir_opts, index=dir_idx, horizontal=True, key=f"edit_dir3_{label}_{i}")
                     return {"type": ctype, "sma1": s1, "sma2": s2, "direction": dir_}
             
             new_cond_a = edit_cond_ui("条件A", a.get('cond_a'))
             
             logic_opts = ["条件Aのみ", "AND（条件A かつ 条件B）", "OR（条件A または 条件B）"]
             default_logic = a.get('logic', "条件Aのみ")
-            new_logic = st.selectbox("条件Bの追加", logic_opts, index=logic_opts.index(default_logic) if default_logic in logic_opts else 0, key=f"edit_logic_{i}")
+            new_logic = st.radio("条件Bの追加", logic_opts, index=logic_opts.index(default_logic) if default_logic in logic_opts else 0, horizontal=True, key=f"edit_logic_{i}")
             
             new_cond_b = edit_cond_ui("条件B", a.get('cond_b')) if new_logic != "条件Aのみ" else None
             

@@ -293,11 +293,16 @@ def main():
                 alert['current_count'] = alert.get('current_count', 0) + 1
                 max_c = alert.get('max_count', 1)
                 
-                # 設定された条件を文章化
-                cond_str = f"\n[発動条件]\nA: {fmt_cond(alert.get('cond_a'))}"
+                # 満たした条件を上にする（Bだけ満たしたらBが上、それ以外はAが上）
+                b_first = result_b and not result_a
+                cond_lines = {"A": f"A: {fmt_cond(alert.get('cond_a'))}", "B": f"B: {fmt_cond(alert.get('cond_b'))}"}
+                order = ["B", "A"] if b_first else ["A", "B"]
+                cond_str = "\n[発動条件]"
                 if logic != "条件Aのみ" and alert.get('cond_b'):
                     logic_str = "【AND (かつ)】" if logic == "AND（条件A かつ 条件B）" else "【OR (または)】"
-                    cond_str += f"\n{logic_str}\nB: {fmt_cond(alert.get('cond_b'))}"
+                    cond_str += f"\n{cond_lines[order[0]]}\n{logic_str}\n{cond_lines[order[1]]}"
+                else:
+                    cond_str += f"\n{cond_lines['A']}"
                 
                 # ORなどの場合に、どちらを満たしたかを判定して文章化
                 judge_str = ""
@@ -310,7 +315,9 @@ def main():
                 else:
                     judge_str = "\n【判定結果】条件を満たしました！"
                 
-                memo_str = f"\n\n📝 メモ: {alert.get('memo')}" if alert.get('memo') else ""
+                memos = {"A": alert.get('memo_a', alert.get('memo')), "B": alert.get('memo_b')}
+                memo_parts = [f"📝 メモ{k}: {memos[k]}" for k in order if memos.get(k)]
+                memo_str = "\n\n" + "\n".join(memo_parts) if memo_parts else ""
                 
                 # すべてを合体させてLINEに送る
                 msg = f"🚨【通常アラート】({alert['current_count']}/{max_c}回目)\n{alert['pair']} ({alert['tf']})\n現在値: {cp:.5f}\n(高値: {ch:.5f} / 安値: {cl:.5f})\n{cond_str}{memo_str}\n{judge_str}"

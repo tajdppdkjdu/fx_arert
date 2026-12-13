@@ -66,11 +66,14 @@ def send_line(msg):
     requests.post(url, headers=headers, json={"to": LINE_USER_ID, "messages": [{"type": "text", "text": msg}]})
 
 def get_current_rate(ticker):
-    df = yf.download(ticker, period="1d", interval="1m", progress=False)
-    if not df.empty:
-        if isinstance(df.columns, pd.MultiIndex): df.columns = df.columns.get_level_values(0)
-        val = df['Close'].iloc[-1]
-        return float(val.iloc[0] if isinstance(val, pd.Series) else val)
+    # 週末など直近1日に足が無い場合（金・銀先物の休場など）は
+    # 期間を広げて直近の終値を返すフォールバック付き
+    for period, interval in [("1d", "1m"), ("5d", "15m")]:
+        df = yf.download(ticker, period=period, interval=interval, progress=False)
+        if not df.empty:
+            if isinstance(df.columns, pd.MultiIndex): df.columns = df.columns.get_level_values(0)
+            val = df['Close'].dropna().iloc[-1]
+            return float(val.iloc[0] if isinstance(val, pd.Series) else val)
     return None
 
 def analyze_dow_trend(df):
